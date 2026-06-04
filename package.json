@@ -1,0 +1,17 @@
+{
+  "name": "chainwatch-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web3 transaction monitoring dashboard built with Vue3, Node.js, TypeScript, and Ethers.js.",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "npm-run-all --parallel dev:backend dev:frontend",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test": "npm --prefix backend test",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
+  }
+}
