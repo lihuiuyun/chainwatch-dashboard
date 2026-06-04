@@ -7,6 +7,7 @@ import {
   transferEventStore,
   type TransferEventStore
 } from "./event-store.service.js";
+import type { ErrorLogEntry } from "../types/api.js";
 
 const ERC20_ABI = ["event Transfer(address indexed from, address indexed to, uint256 value)"];
 
@@ -25,6 +26,17 @@ function emitTransfer(io: Server, eventStore: TransferEventStore, event: Transfe
   if (eventStore.addTransferEvent(event)) {
     io.emit("transfer:new", event);
   }
+}
+
+export function emitListenerError(
+  io: Server,
+  errors: ErrorLog,
+  error: unknown
+): ErrorLogEntry {
+  const entry = errors.addError(error instanceof Error ? error.message : String(error), "EVENT_ERROR");
+  io.emit("error:new", entry);
+
+  return entry;
 }
 
 function createMockTransferEvent(sequence: number): TransferEvent {
@@ -82,8 +94,7 @@ export function startTransferListener({
 
       emitTransfer(io, eventStore, event);
     } catch (error) {
-      errors.addError(error instanceof Error ? error.message : String(error), "EVENT_ERROR");
-      io.emit("error:new", errors.getSummary());
+      emitListenerError(io, errors, error);
     }
   });
 
